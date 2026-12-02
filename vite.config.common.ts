@@ -39,7 +39,7 @@ export const createViteConfig = ({
   if (app) {
     const sentryProjectName = app.name.split("/").pop()!;
     const sentryPlugin = sentryVitePlugin({
-      org: "team-return",
+      org: env.SENTRY_ORG,
       project: sentryProjectName,
       release: {
         name: `jobis-${sentryProjectName}@${app.version}`,
