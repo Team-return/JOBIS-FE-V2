@@ -12,7 +12,7 @@ const PERFORMANCE_THRESHOLDS = {
 
 const SENTRY_SAMPLING = {
   TRACES: IS_PRODUCTION ? 0.1 : 1.0,
-  REPLAYS_SESSION: IS_PRODUCTION ? 0.1 : 1.0,
+  REPLAYS_SESSION: IS_PRODUCTION ? 0.01 : 0.1,
   REPLAYS_ERROR: 1.0,
   PROFILES: IS_PRODUCTION ? 0.1 : 1.0
 };
@@ -108,7 +108,7 @@ export const init = ({
         networkDetailAllowUrls: SENTRY_TARGETS
       }),
       Sentry.httpClientIntegration({
-        failedRequestStatusCodes: [[400, 599]],
+        failedRequestStatusCodes: [[500, 599]],
         failedRequestTargets: SENTRY_TARGETS
       }),
       Sentry.contextLinesIntegration()
