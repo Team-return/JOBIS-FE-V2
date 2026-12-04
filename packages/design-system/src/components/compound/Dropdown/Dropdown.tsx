@@ -205,6 +205,19 @@ export const Dropdown = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, closeDropdown]);
 
+  // 열려 있을 때 바깥을 누르면 닫는다. 다른 드롭다운의 열기 버튼도 바깥이라 새로 열면 이건 닫혀 한 번에 하나만 열린다
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (wrapperRef.current?.contains(event.target as Node)) return;
+      closeDropdown();
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [isOpen, closeDropdown]);
+
   // 목록을 열면 고른 항목(없으면 첫 항목)으로 초점을 옮긴다
   useEffect(() => {
     if (!isOpen || !isListbox) return;
