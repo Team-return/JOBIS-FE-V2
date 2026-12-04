@@ -194,6 +194,72 @@ describe("Dropdown", () => {
     expect(handleToggle).toHaveBeenCalledWith(false);
   });
 
+  it("closes the open dropdown when another dropdown is opened", async () => {
+    const user = userEvent.setup();
+    renderWithTheme(
+      <>
+        <Dropdown options={options} $placeholder="분야" />
+        <Dropdown
+          options={[{ label: "2026", value: "2026" }]}
+          $placeholder="연도"
+        />
+      </>
+    );
+
+    const fieldTrigger = screen.getByRole("button", { name: "분야" });
+    const yearTrigger = screen.getByRole("button", { name: "연도" });
+
+    await user.click(fieldTrigger);
+    await user.click(yearTrigger);
+
+    expect(fieldTrigger).toHaveAttribute("aria-expanded", "false");
+    expect(yearTrigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getAllByRole("listbox")).toHaveLength(1);
+    expect(screen.getByRole("option", { name: "2026" })).toBeInTheDocument();
+  });
+
+  it("closes when clicking outside", async () => {
+    const user = userEvent.setup();
+    renderWithTheme(
+      <>
+        <Dropdown options={options} $placeholder="상태" />
+        <p>바깥 영역</p>
+      </>
+    );
+
+    const trigger = screen.getByRole("button", { name: "상태" });
+    await user.click(trigger);
+    await user.click(screen.getByText("바깥 영역"));
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("keeps the supportJob panel open while using its search", async () => {
+    const user = userEvent.setup();
+    renderWithTheme(<Dropdown options={options} type="supportJob" />);
+
+    await user.click(screen.getByRole("button"));
+    await user.click(screen.getByPlaceholderText("검색어를 입력해주세요"));
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("asks the parent to close on outside click in controlled mode", async () => {
+    const user = userEvent.setup();
+    const handleToggle = vi.fn();
+    renderWithTheme(
+      <>
+        <Dropdown options={options} isOpen onToggle={handleToggle} />
+        <p>바깥 영역</p>
+      </>
+    );
+
+    await user.click(screen.getByText("바깥 영역"));
+
+    expect(handleToggle).toHaveBeenCalledWith(false);
+  });
+
   it("exposes options as a listbox with the selected option marked", async () => {
     const user = userEvent.setup();
     renderWithTheme(<Dropdown options={options} value="backend" />);
