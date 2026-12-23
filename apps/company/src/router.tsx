@@ -9,6 +9,13 @@ import {
   companyEditLoader,
   Login,
   loginLoader,
+  RecruitmentChoose,
+  recruitmentChooseLoader,
+  RecruitmentCreate,
+  RecruitmentEdit,
+  recruitmentEditLoader,
+  RecruitmentList,
+  recruitmentListLoader,
   ServerCheck
 } from "./pages";
 import { legacyRoutes, requireAuth } from "./utils";
@@ -21,16 +28,25 @@ export const router: ReturnType<typeof createBrowserRouter> =
         {
           loader: requireAuth,
           children: [
-            { path: "/", element: <div>모집의뢰서 목록</div> },
-            { path: "/choose", element: <div>실습 종류 선택</div> },
-            { path: "/write", element: <div>모집의뢰서 작성</div> },
+            {
+              path: "/",
+              loader: recruitmentListLoader,
+              element: <RecruitmentList />
+            },
+            {
+              path: "/choose",
+              loader: recruitmentChooseLoader,
+              element: <RecruitmentChoose />
+            },
+            { path: "/write", element: <RecruitmentCreate key="regular" /> },
             {
               path: "/write/winter",
-              element: <div>동계 체험 모집의뢰서 작성</div>
+              element: <RecruitmentCreate key="winter" winterIntern />
             },
             {
               path: "/edit/:recruitmentId",
-              element: <div>모집의뢰서 수정</div>
+              loader: recruitmentEditLoader,
+              element: <RecruitmentEdit />
             },
             {
               path: "/company/detail",
