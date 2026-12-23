@@ -1,6 +1,8 @@
 import { createBrowserRouter, redirect } from "react-router-dom";
 import { MainLayout } from "./layouts";
 import {
+  Application,
+  applicationLoader,
   CompanyCreate,
   companyCreateLoader,
   CompanyDetail,
@@ -58,7 +60,11 @@ export const router: ReturnType<typeof createBrowserRouter> =
               loader: companyEditLoader,
               element: <CompanyEdit />
             },
-            { path: "/application", element: <div>지원자</div> }
+            {
+              path: "/application",
+              loader: applicationLoader,
+              element: <Application />
+            }
           ]
         },
         // 기업 등록을 마쳐야 토큰이 나오므로 로그인하지 않아도 열린다
