@@ -1,6 +1,5 @@
 export interface LoginRequest {
   business_number: string;
-  auth_code: string;
 }
 
 export interface LoginResponse {

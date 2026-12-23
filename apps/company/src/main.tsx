@@ -18,9 +18,13 @@ if (SENTRY_DSN) {
   });
 }
 
-config.onTokenExpired = () => {
-  window.location.href = "/login";
+// 이미 그 화면이면 다시 불러오지 않는다. 계속 실패하는 요청이 있으면 새로고침이 반복된다
+const moveTo = (path: string) => {
+  if (window.location.pathname !== path) window.location.href = path;
 };
+
+config.onTokenExpired = () => moveTo("/login");
+config.onServerError = () => moveTo("/server-check");
 
 root.render(
   <StrictMode>
