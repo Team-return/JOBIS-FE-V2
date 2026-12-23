@@ -29,6 +29,8 @@ export const router: ReturnType<typeof createBrowserRouter> =
       children: [
         {
           loader: requireAuth,
+          // 자식 화면끼리 이동할 때도 로그인이 만료됐는지 다시 확인한다
+          shouldRevalidate: () => true,
           children: [
             {
               path: "/",
