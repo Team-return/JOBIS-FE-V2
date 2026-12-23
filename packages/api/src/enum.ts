@@ -16,6 +16,7 @@ export type FileType = "LOGO_IMAGE" | "EXTENSION_FILE";
 export type JobType =
   | "WEB"
   | "APP"
+  | "GAME"
   | "EMBEDDED"
   | "SECURITY"
   | "AI"

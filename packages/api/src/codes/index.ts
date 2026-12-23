@@ -1,4 +1,5 @@
 ﻿import type {
+  Code,
   CodeListResponse,
   CreateCodeRequest,
   CreateCodeResponse
@@ -10,6 +11,7 @@ const DOMAIN = "/codes";
 const { createQueryHook, createMutationHook } = createDomainApi(DOMAIN);
 
 export { codesKeys };
+export type { Code };
 
 export const useCodeList = createQueryHook<
   { type: string; keyword?: string; parent_code?: number },

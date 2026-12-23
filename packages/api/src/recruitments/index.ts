@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import type { MutationOptions } from "@/QueryProvider";
 import type {
   CreateRecruitmentRequest,
   StudentRecruitmentListResponse,
@@ -31,6 +32,12 @@ const { createQueryHook, createMutationHook, createIdMutationHook } =
   createDomainApi(DOMAIN);
 
 export { recruitmentsKeys };
+export type {
+  CreateRecruitmentRequest,
+  CreateRecruitmentAreaRequest,
+  RecruitmentDetailResponse,
+  UpdateRecruitmentRequest
+};
 
 export const useRecruitmentList = createQueryHook<
   StudentRecruitmentListQueryParams,
@@ -145,33 +152,51 @@ export const useCreateRecruitment = createMutationHook<
   method: "post"
 });
 
-export const useUpdateRecruitment = (id: number) =>
-  createMutationHook<UpdateRecruitmentRequest, void>({
-    path: `/${id}`,
-    method: "patch"
-  });
+export const useUpdateRecruitment = createIdMutationHook<
+  UpdateRecruitmentRequest,
+  void
+>({
+  path: "/",
+  method: "patch"
+});
 
 export const useDeleteRecruitment = createIdMutationHook<void, void>({
   path: "/",
   method: "delete"
 });
 
-export const useUpdateRecruitmentArea = (recruitAreaId: number) =>
-  createMutationHook<UpdateRecruitmentAreaRequest, void>({
-    path: `/area/${recruitAreaId}`,
-    method: "patch"
+// 한 모집의뢰서의 여러 모집분야를 이어서 저장하므로 id를 훅이 아니라 요청마다 받는다
+export const useUpdateRecruitmentArea = (
+  options?: MutationOptions<UpdateRecruitmentAreaRequest & { areaId: number }>
+) =>
+  useMutation({
+    mutationFn: async ({
+      areaId,
+      ...body
+    }: UpdateRecruitmentAreaRequest & { areaId: number }) => {
+      await instance.patch(`${DOMAIN}/area/${areaId}`, body);
+    },
+    ...options
   });
 
-export const useCreateRecruitmentArea = (recruitmentId: number) =>
-  createMutationHook<CreateRecruitmentAreaRequest, void>({
-    path: `/${recruitmentId}/area`,
-    method: "post"
+export const useCreateRecruitmentArea = (
+  recruitmentId: number,
+  options?: MutationOptions<CreateRecruitmentAreaRequest>
+) =>
+  useMutation({
+    mutationFn: async (body: CreateRecruitmentAreaRequest) => {
+      await instance.post(`${DOMAIN}/${recruitmentId}/area`, body);
+    },
+    ...options
   });
 
-export const useDeleteRecruitmentArea = createIdMutationHook<void, void>({
-  path: "/area",
-  method: "delete"
-});
+export const useDeleteRecruitmentArea = (options?: MutationOptions<number>) =>
+  useMutation({
+    mutationFn: async (areaId: number) => {
+      await instance.delete(`${DOMAIN}/area/${areaId}`);
+    },
+    ...options
+  });
 
 export const useUpdateRecruitmentStatus = createMutationHook<
   UpdateRecruitmentStatusRequest,
