@@ -66,6 +66,9 @@ export const createViteConfig = ({
         "import.meta.env.MODE": JSON.stringify(mode),
         "import.meta.env.BASE_URL": JSON.stringify(env.BASE_URL),
         "import.meta.env.FILE_URL": JSON.stringify(env.FILE_URL),
+        "import.meta.env.LICENSE_SERVICE_KEY": JSON.stringify(
+          env.LICENSE_SERVICE_KEY
+        ),
         "import.meta.env.SENTRY_DSN": JSON.stringify(
           env[`SENTRY_${sentryProjectName.toUpperCase()}_DSN`]
         ),
@@ -80,7 +83,10 @@ export const createViteConfig = ({
       plugins: [tsconfigPaths()] as PluginOption[],
       define: {
         "import.meta.env.MODE": JSON.stringify(mode),
-        "import.meta.env.BASE_URL": JSON.stringify(env.BASE_URL)
+        "import.meta.env.BASE_URL": JSON.stringify(env.BASE_URL),
+        "import.meta.env.LICENSE_SERVICE_KEY": JSON.stringify(
+          env.LICENSE_SERVICE_KEY
+        )
       },
       build: {
         lib: {
