@@ -20,6 +20,7 @@ export * from "./codes";
 export * from "./companies";
 export * from "./files";
 export * from "./interviews";
+export * from "./licenses";
 export * from "./notices";
 export * from "./notifications";
 export * from "./recruitments";
