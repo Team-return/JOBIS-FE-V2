@@ -34,6 +34,28 @@ describe("DetailHeader", () => {
     expect(screen.getByText("면접 후기 작성")).toBeInTheDocument();
   });
 
+  it("should render custom menu items and close the menu after a click", async () => {
+    const onEdit = vi.fn();
+    renderWithTheme(
+      <DetailHeader
+        {...defaultProps}
+        menuItems={[{ label: "수정", onClick: onEdit }]}
+      />
+    );
+    await userEvent.click(screen.getByRole("button", { name: "more" }));
+    expect(screen.queryByText("면접 후기 조회")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("menuitem", { name: "수정" }));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("수정")).not.toBeInTheDocument();
+  });
+
+  it("should render the company type chip when companyType is given", () => {
+    renderWithTheme(
+      <DetailHeader {...defaultProps} companyType="participation" />
+    );
+    expect(screen.getByText("참여기업")).toBeInTheDocument();
+  });
+
   describe("recruitment", () => {
     const recruitmentProps = {
       type: "recruitment",

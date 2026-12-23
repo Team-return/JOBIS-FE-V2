@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import { Flex, Spacer, Image } from "@/components/primitive";
 import { Text, Icon } from "@/components/core";
+import { CompanyTypeChip } from "@/components/compound/CompanyTypeChip";
 import { DetailHeaderProps } from "./DetailHeader.types";
 import { useId, useState } from "react";
 
@@ -9,6 +10,8 @@ export const DetailHeader = ({
   title,
   logoUrl,
   businessNumber,
+  companyType,
+  menuItems,
   isParticipation,
   onViewReview,
   onViewDetail,
@@ -87,6 +90,12 @@ export const DetailHeader = ({
       </Flex>
     );
   } else if (type == "company") {
+    const items: { label: string; onClick?: () => void }[] = menuItems ?? [
+      { label: "모집의뢰서 조회" },
+      { label: "면접 후기 조회", onClick: onViewReview },
+      { label: "면접 후기 작성" }
+    ];
+
     return (
       <Flex $direction="row" $align="center">
         <Flex $gap={28} $fit>
@@ -100,9 +109,12 @@ export const DetailHeader = ({
             />
           </ImgShadow>
           <Flex $direction="column" $gap={8} $fit>
-            <Text $size="h4" $weight="bold" $color="#000000">
-              {title}
-            </Text>
+            <Flex $align="center" $gap={12}>
+              <Text $size="h4" $weight="bold" $color="#000000">
+                {title}
+              </Text>
+              {companyType && <CompanyTypeChip $type={companyType} />}
+            </Flex>
             <Text $size="body2" $weight="medium" $color="#7f7f7f">
               {`사업자 번호 : ${businessNumber}`}
             </Text>
@@ -118,21 +130,24 @@ export const DetailHeader = ({
           </KebabButton>
           {showMenu && (
             <Menu role="menu" $direction="column" $gap={20} $align="center">
-              <MenuItem>
-                <Text $size="body3" $weight="regular" $color="#7F7F7F">
-                  모집의뢰서 조회
-                </Text>
-              </MenuItem>
-              <MenuItem onClick={onViewReview}>
-                <Text $size="body3" $weight="regular" $color="#7F7F7F">
-                  면접 후기 조회
-                </Text>
-              </MenuItem>
-              <MenuItem>
-                <Text $size="body3" $weight="regular" $color="#7F7F7F">
-                  면접 후기 작성
-                </Text>
-              </MenuItem>
+              {items.map(({ label, onClick }) => (
+                <MenuItem
+                  key={label}
+                  type="button"
+                  role="menuitem"
+                  onClick={
+                    onClick &&
+                    (() => {
+                      setShowMenu(false);
+                      onClick();
+                    })
+                  }
+                >
+                  <Text $size="body3" $weight="regular" $color="#7F7F7F">
+                    {label}
+                  </Text>
+                </MenuItem>
+              ))}
             </Menu>
           )}
         </MenuWrapper>
