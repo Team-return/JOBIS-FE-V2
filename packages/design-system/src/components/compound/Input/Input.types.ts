@@ -13,6 +13,8 @@ export interface Props {
   disabled?: boolean;
   $errorMessage?: string;
   $iconName?: IconName;
+  /** 입력칸 오른쪽에 붙일 단위 (명, 만원/월 등) */
+  $suffix?: string;
   type?: "text" | "password";
   autoComplete?:
     | "email"

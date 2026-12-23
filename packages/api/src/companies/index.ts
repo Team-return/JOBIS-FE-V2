@@ -29,6 +29,7 @@ const { createQueryHook, createMutationHook, createIdMutationHook } =
   createDomainApi(DOMAIN);
 
 export { companiesKeys };
+export type { CompanyMyResponse };
 
 export const useCompanyStudentList = createQueryHook<
   CompanyStudentList,

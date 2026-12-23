@@ -79,7 +79,7 @@ export interface CompanyMyResponse {
   representative_phone_no: string;
   attachment_urls: string[];
   founded_at: string;
-  sales_per_year: number;
+  take: number;
   workers_count: number;
   manager_name: string;
   email: string;

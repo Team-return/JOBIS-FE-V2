@@ -33,6 +33,11 @@ describe("Input", () => {
     expect(handleChange).toHaveBeenLastCalledWith("hello");
   });
 
+  it("should render the suffix", () => {
+    renderWithTheme(<Input $suffix="명" />);
+    expect(screen.getByText("명")).toBeInTheDocument();
+  });
+
   describe("Label", () => {
     it("should render with a label", () => {
       const labelText = "Username";
