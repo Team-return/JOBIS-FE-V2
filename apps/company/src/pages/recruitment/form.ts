@@ -68,6 +68,9 @@ export const DOCUMENT_OPTIONS = ["자기소개서", "이력서", "포트폴리�
 // 직접입력 뒤에 이 순서로 이어 붙인다
 const DOCUMENT_SAVE_ORDER = ["포트폴리오", "이력서", "자기소개서"];
 
+/** 저장된 정규직 전환 급여는 "협의"처럼 글일 수도 있다 */
+const isMoney = (value: string) => /^[\d,.]+$/.test(value);
+
 const MAX_TRAIN_PAY = 100_000_000;
 const MAX_DOCUMENT_LENGTH = 100;
 const MAX_LICENSE_LENGTH = 200;
@@ -131,7 +134,7 @@ export const toRecruitmentFormValues = (
     workingHours: fixedHours ? "" : recruitment.working_hours,
     trainPay: formatMoney(String(recruitment.train_pay)),
     // "협의"처럼 글로 저장된 값은 그대로 둔다
-    pay: /^[\d,.]+$/.test(pay) ? formatMoney(pay) : pay,
+    pay: isMoney(pay) ? formatMoney(pay) : pay,
     benefits: recruitment.benefits ?? "",
     militarySupport:
       recruitment.military_support ??
@@ -232,7 +235,9 @@ export const toRecruitmentRequest = (
     : `${values.startTime} ~ ${values.endTime}`,
   flexible_working: values.isFlexible,
   train_pay: parseMoney(values.trainPay),
-  pay: values.pay.replace(/,/g, "").trim() || undefined,
+  pay:
+    (isMoney(values.pay) ? values.pay.replace(/,/g, "") : values.pay.trim()) ||
+    undefined,
   benefits: values.benefits.trim() || undefined,
   military_support: values.militarySupport,
   hiring_progress: values.hiringProgress,
@@ -252,3 +257,23 @@ export const toAreaRequest = (
   major_task: area.majorTask.trim(),
   preferential_treatment: area.preferentialTreatment.trim() || undefined
 });
+
+const sortCodes = (codes: number[]) => [...codes].sort((a, b) => a - b).join();
+
+/** 서버에 저장된 모집분야가 폼에 적은 것과 같은 내용인지 본다 */
+export const isSameArea = (
+  saved: RecruitmentDetailResponse["areas"][number],
+  area: AreaValues
+) => {
+  const request = toAreaRequest(area);
+
+  return (
+    sortCodes(saved.job.map(({ id }) => id)) === sortCodes(request.job_codes) &&
+    sortCodes(saved.tech.map(({ id }) => id)) ===
+      sortCodes(request.tech_codes ?? []) &&
+    saved.hiring === request.hiring &&
+    saved.major_task === request.major_task &&
+    (saved.preferential_treatment || undefined) ===
+      request.preferential_treatment
+  );
+};

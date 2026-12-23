@@ -9,10 +9,11 @@ import {
   type RecruitmentDetailResponse
 } from "@jobis/api";
 import { Container, Text, useToast } from "@jobis/design-system";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLoaderData, useNavigate } from "react-router-dom";
 import { usePreventUnload } from "../../../utils";
 import {
+  isSameArea,
   toAreaRequest,
   toRecruitmentFormValues,
   toRecruitmentRequest,
@@ -21,8 +22,9 @@ import {
 } from "../form";
 import { RecruitmentForm } from "../RecruitmentForm";
 
-const getAreaIds = (recruitment: RecruitmentDetailResponse) =>
-  recruitment.areas.map(({ id }) => id);
+type SavedArea = RecruitmentDetailResponse["areas"][number];
+
+const getIds = (areas: SavedArea[]) => areas.map(({ id }) => id);
 
 const EditForm = ({
   recruitment
@@ -44,8 +46,11 @@ const EditForm = ({
   const { mutateAsync: updateArea } = useUpdateRecruitmentArea();
   const { mutateAsync: deleteArea } = useDeleteRecruitmentArea();
 
-  const getSavedAreaIds = async () =>
-    getAreaIds((await refetch({ throwOnError: true })).data ?? recruitment);
+  // 추가를 요청한 모집분야와 요청 직전에 서버에 있던 id. 추가된 뒤 실패해 다시 저장할 때 또 추가하지 않게 한다
+  const idsBeforeAdd = useRef(new Map<AreaValues, number[]>());
+
+  const getSavedAreas = async () =>
+    ((await refetch({ throwOnError: true })).data ?? recruitment).areas;
 
   const refreshSaved = () =>
     Promise.all([
@@ -61,7 +66,8 @@ const EditForm = ({
     setIsSaving(true);
 
     try {
-      const savedIds = await getSavedAreaIds();
+      let savedAreas = await getSavedAreas();
+      const savedIds = getIds(savedAreas);
       const keptIds = values.areas.map(({ id }) => id);
 
       await updateRecruitment({
@@ -79,15 +85,31 @@ const EditForm = ({
 
       // 마지막 남은 모집분야는 지울 수 없으므로 추가를 먼저 한다
       errorMessage = "모집분야 추가에 실패하였습니다";
-      let knownIds = savedIds;
       for (const area of values.areas) {
         if (area.id !== undefined) continue;
-        await createArea(toAreaRequest(area));
-        // 추가 API가 id를 주지 않는다. 뒤에서 실패해 다시 저장할 때 또 추가하지 않도록 id를 찾아 둔다
-        const ids = await getSavedAreaIds();
-        const newId = ids.find(id => !knownIds.includes(id));
-        if (newId !== undefined) setAreaId(area, newId);
-        knownIds = ids;
+
+        // 추가 API가 id를 주지 않는다. 다른 창에서 추가한 분야와 섞이지 않도록 내용까지 같은 것을 찾는다
+        const findAddedId = () => {
+          const idsBefore = idsBeforeAdd.current.get(area);
+          return savedAreas.find(
+            saved =>
+              idsBefore &&
+              !idsBefore.includes(saved.id) &&
+              !keptIds.includes(saved.id) &&
+              isSameArea(saved, area)
+          )?.id;
+        };
+
+        if (findAddedId() === undefined) {
+          idsBeforeAdd.current.set(area, getIds(savedAreas));
+          await createArea(toAreaRequest(area));
+          savedAreas = await getSavedAreas();
+        }
+
+        const addedId = findAddedId();
+        if (addedId === undefined) continue;
+        keptIds.push(addedId);
+        setAreaId(area, addedId);
       }
 
       errorMessage = "모집분야 삭제에 실패하였습니다";
