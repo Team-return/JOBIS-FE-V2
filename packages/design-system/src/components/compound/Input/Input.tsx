@@ -111,6 +111,11 @@ const IconWrapper = styled.div<{ onClick?: () => void }>`
   cursor: ${({ onClick }) => (onClick ? "pointer" : "default")};
 `;
 
+const SuffixWrapper = styled.div`
+  flex-shrink: 0;
+  white-space: nowrap;
+`;
+
 export const Input = ({
   $label,
   value,
@@ -118,6 +123,7 @@ export const Input = ({
   $errorMessage,
   $width,
   $iconName,
+  $suffix,
   onIconClick,
   onKeyDown,
   placeholder,
@@ -155,6 +161,13 @@ export const Input = ({
           autoComplete={autoComplete}
           maxLength={maxLength}
         />
+        {$suffix && (
+          <SuffixWrapper>
+            <Text $span $size="body2" $color={theme.color.grayScale[60]}>
+              {$suffix}
+            </Text>
+          </SuffixWrapper>
+        )}
         {$iconName && (
           <IconWrapper onClick={onIconClick}>
             <Icon icon={$iconName} fillColor={fillColor} size={24} role="img" />
