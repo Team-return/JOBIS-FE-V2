@@ -65,6 +65,10 @@ type ErrorAction =
 
 const FILE_URL = import.meta.env.FILE_URL;
 
+// react-daum-postcode 기본 주소(t1.daumcdn.net)는 2026년 말 종료되어 새 주소를 쓴다
+const POSTCODE_SCRIPT_URL =
+  "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+
 const InitialFormState: FormState = {
   serviceName: "",
   representativeName: "",
@@ -547,7 +551,10 @@ export const CompanyEdit = () => {
             style={{ width: 520, height: 560, backgroundColor: "#fff" }}
             onClick={e => e.stopPropagation()}
           >
-            <DaumPostcode onComplete={handleCompleteAddress} />
+            <DaumPostcode
+              scriptUrl={POSTCODE_SCRIPT_URL}
+              onComplete={handleCompleteAddress}
+            />
           </div>
         </div>
       )}
