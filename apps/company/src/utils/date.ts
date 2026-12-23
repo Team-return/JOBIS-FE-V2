@@ -11,3 +11,13 @@ export const isRealDate = (value: string) => {
     date.getDate() === day
   );
 };
+
+/** 오늘 날짜를 입력칸과 같은 yyyy-mm-dd 형태로 돌려준다 */
+export const getToday = () => {
+  const today = new Date();
+  return [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
+};
