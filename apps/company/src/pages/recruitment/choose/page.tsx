@@ -61,7 +61,25 @@ export const RecruitmentChoose = () => {
   const { currentTheme: theme } = useTheme();
   const navigate = useNavigate();
   const toast = useToast();
-  const { data: exists } = useRecruitmentExists();
+  const { data, refetch } = useRecruitmentExists();
+
+  const start = async (
+    type: "experiential" | "winter_intern",
+    typeName: string,
+    path: string
+  ) => {
+    // 아직 조회 중이면 끝나기를 기다리고, 실패했으면 다시 조회한다
+    const exists = data ?? (await refetch()).data;
+    if (!exists) {
+      toast.error(
+        "모집의뢰서 등록 여부를 확인하지 못했습니다. 잠시 후 다시 시도해주세요."
+      );
+    } else if (exists[type]) {
+      toast.error(`${typeName} 모집의뢰서가 이미 존재합니다`);
+    } else {
+      navigate(path);
+    }
+  };
 
   return (
     <div
@@ -96,19 +114,13 @@ export const RecruitmentChoose = () => {
             title="채용형 현장실습 🤝"
             description="3학년 학생들을 대상으로 한 현장실습이며, 현장실습 이후 근로계약으로 연계 될 예정입니다."
             filled
-            onClick={() =>
-              exists?.experiential
-                ? toast.error("채용형 모집의뢰서가 이미 존재합니다")
-                : navigate("/write")
-            }
+            onClick={() => void start("experiential", "채용형", "/write")}
           />
           <TypeButton
             title="동계 체험형 현장실습 ❄️"
             description="2학년 학생들을 대상으로 한 현장실습이며, 겨울방학 약 6주간 인턴형식으로 현장실습을 나갈 예정입니다."
             onClick={() =>
-              exists?.winter_intern
-                ? toast.error("동계 체험형 모집의뢰서가 이미 존재합니다")
-                : navigate("/write/winter")
+              void start("winter_intern", "동계 체험형", "/write/winter")
             }
           />
         </Flex>
