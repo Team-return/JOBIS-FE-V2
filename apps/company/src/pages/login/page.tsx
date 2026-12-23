@@ -54,6 +54,9 @@ export const Login = () => {
   });
 
   const handleChange = (value: string) => {
+    // 조회하는 동안 번호가 바뀌면 다른 기업의 결과를 받게 되므로 입력을 막는다.
+    // disabled로 막으면 포커스가 빠져 Enter로 이어서 로그인할 수 없다
+    if (isChecking) return;
     setBusinessNumber(formatBusinessNumber(value));
     setErrorMessage("");
     // 인증한 뒤 번호를 고치면 다른 기업이므로 다시 인증받게 한다

@@ -1,17 +1,17 @@
 import { Footer, Header, useToast } from "@jobis/design-system";
 import type { MouseEvent } from "react";
-import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
+import { Outlet, ScrollRestoration, useMatch } from "react-router-dom";
 import { isLoggedIn } from "../utils";
 
 export const MainLayout = () => {
   const toast = useToast();
-  const { pathname } = useLocation();
+  const isRegisterPage = !!useMatch("/company");
 
   // 토큰은 기업 등록을 마쳐야 발급된다. 등록하던 중에 메뉴를 누르면 로그인 화면으로 튕겨
   // 입력한 내용이 사라지므로, 이동하지 않고 먼저 등록하라고 알린다
   const blockBeforeRegister = (e: MouseEvent<HTMLDivElement>) => {
     const isMenu = (e.target as Element).closest("svg, span");
-    if (pathname !== "/company" || !isMenu || isLoggedIn()) return;
+    if (!isRegisterPage || !isMenu || isLoggedIn()) return;
     e.stopPropagation();
     toast.info("기업 정보를 먼저 등록해주세요.");
   };
