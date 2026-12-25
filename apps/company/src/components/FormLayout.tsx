@@ -60,7 +60,13 @@ export const FormPage = ({
             </Text>
           ))}
         </Surface>
-        {children}
+        <div
+          // 저장 중에 고친 내용은 저장되지 않고 사라지므로 입력을 모두 막는다
+          {...(isSubmitting && { inert: "" })}
+          style={{ display: "flex", flexDirection: "column", gap: 16 }}
+        >
+          {children}
+        </div>
         <Flex $justify="flex-end" $gap={12}>
           <Button $variant="outline" onClick={onCancel}>
             취소

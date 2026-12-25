@@ -41,7 +41,6 @@ export interface CompanyApplication {
 
 export interface CompanyApplicationResponse {
   applications: CompanyApplication[];
-  count: number;
 }
 
 export interface StudentApplication {

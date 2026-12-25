@@ -1,6 +1,8 @@
 import { createBrowserRouter, redirect } from "react-router-dom";
 import { MainLayout } from "./layouts";
 import {
+  Application,
+  applicationLoader,
   CompanyCreate,
   companyCreateLoader,
   CompanyDetail,
@@ -9,6 +11,13 @@ import {
   companyEditLoader,
   Login,
   loginLoader,
+  RecruitmentChoose,
+  recruitmentChooseLoader,
+  RecruitmentCreate,
+  RecruitmentEdit,
+  recruitmentEditLoader,
+  RecruitmentList,
+  recruitmentListLoader,
   ServerCheck
 } from "./pages";
 import { legacyRoutes, requireAuth } from "./utils";
@@ -23,16 +32,25 @@ export const router: ReturnType<typeof createBrowserRouter> =
           // 자식 화면끼리 이동할 때도 로그인이 만료됐는지 다시 확인한다
           shouldRevalidate: () => true,
           children: [
-            { path: "/", element: <div>모집의뢰서 목록</div> },
-            { path: "/choose", element: <div>실습 종류 선택</div> },
-            { path: "/write", element: <div>모집의뢰서 작성</div> },
+            {
+              path: "/",
+              loader: recruitmentListLoader,
+              element: <RecruitmentList />
+            },
+            {
+              path: "/choose",
+              loader: recruitmentChooseLoader,
+              element: <RecruitmentChoose />
+            },
+            { path: "/write", element: <RecruitmentCreate key="regular" /> },
             {
               path: "/write/winter",
-              element: <div>동계 체험 모집의뢰서 작성</div>
+              element: <RecruitmentCreate key="winter" winterIntern />
             },
             {
               path: "/edit/:recruitmentId",
-              element: <div>모집의뢰서 수정</div>
+              loader: recruitmentEditLoader,
+              element: <RecruitmentEdit />
             },
             {
               path: "/company/detail",
@@ -44,7 +62,11 @@ export const router: ReturnType<typeof createBrowserRouter> =
               loader: companyEditLoader,
               element: <CompanyEdit />
             },
-            { path: "/application", element: <div>지원자</div> }
+            {
+              path: "/application",
+              loader: applicationLoader,
+              element: <Application />
+            }
           ]
         },
         // 기업 등록을 마쳐야 토큰이 나오므로 로그인하지 않아도 열린다

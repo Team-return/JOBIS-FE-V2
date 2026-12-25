@@ -7,6 +7,8 @@ import { Text } from "@/components/core/Text";
 import { Button } from "@/components/core/Button";
 import { Flex } from "@/components/primitive/Flex";
 import { useTheme } from "@/hooks";
+import { parseValue } from "@/utils";
+import type { DimensionValue } from "@/utils/type";
 
 const Backdrop = styled.div`
   position: fixed;
@@ -21,13 +23,13 @@ const Backdrop = styled.div`
   z-index: 1000;
 `;
 
-const ModalWrapper = styled.div`
+const ModalWrapper = styled.div<{ $width: DimensionValue }>`
   background-color: ${({ theme }) => theme.color.grayScale[10]};
   border-radius: 12px;
   padding: 24px;
   display: flex;
   flex-direction: column;
-  width: 440px;
+  width: ${({ $width }) => parseValue($width)};
 `;
 
 const TitleAndContentContainer = styled.div<{ $hasChildren: boolean }>`
@@ -48,6 +50,7 @@ export const Modal = ({
   onConfirm,
   onClose,
   children,
+  $width = 440,
   confirmDisabled = false,
   disableBackdropClick = false,
   disableEscapeKey = false
@@ -74,6 +77,7 @@ export const Modal = ({
   return (
     <Backdrop onClick={() => !disableBackdropClick && onClose()}>
       <ModalWrapper
+        $width={$width}
         role="dialog"
         aria-modal="true"
         onClick={e => e.stopPropagation()}

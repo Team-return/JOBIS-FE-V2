@@ -33,6 +33,12 @@ export const formatDateInput = (value: string) => {
     .join("-");
 };
 
+/** 입력하는 대로 hh:mm 형태로 콜론을 넣는다 */
+export const formatTimeInput = (value: string) => {
+  const digits = onlyDigits(value).slice(0, 4);
+  return [digits.slice(0, 2), digits.slice(2)].filter(Boolean).join(":");
+};
+
 /** 정수부에 세 자리마다 쉼표를 넣는다. 소수점은 하나만 남긴다 */
 export const formatMoney = (value: string) => {
   const [integer, ...decimals] = value.replace(/[^\d.]/g, "").split(".");

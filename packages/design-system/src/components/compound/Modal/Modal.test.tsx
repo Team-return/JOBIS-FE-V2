@@ -149,4 +149,19 @@ describe("Modal", () => {
     fireEvent.click(screen.getByText("확인"));
     expect(onConfirm).not.toHaveBeenCalled();
   });
+
+  it("should apply $width and default to 440px", () => {
+    const props = {
+      title: "Test Modal",
+      content: "content",
+      onConfirm,
+      onClose
+    };
+    const { unmount } = renderWithTheme(<Modal {...props} />);
+    expect(screen.getByRole("dialog")).toHaveStyle({ width: "440px" });
+    unmount();
+
+    renderWithTheme(<Modal {...props} $width={760} />);
+    expect(screen.getByRole("dialog")).toHaveStyle({ width: "760px" });
+  });
 });

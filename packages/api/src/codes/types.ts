@@ -5,6 +5,8 @@ type CodeType = "JOB" | "TECH" | "BUSINESS_AREA";
 export interface Code {
   code: number;
   keyword: string;
+  /** 직무(JOB) 코드에만 들어 있다 */
+  job_type?: JobType | null;
 }
 
 export interface CodeListResponse {
@@ -18,5 +20,5 @@ export interface CreateCodeRequest {
 }
 
 export interface CreateCodeResponse {
-  codeId: number;
+  code_id: number;
 }

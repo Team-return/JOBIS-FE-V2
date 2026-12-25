@@ -1,6 +1,5 @@
 import type {
   InterviewType,
-  JobType,
   RecruitmentStatus,
   CompanyType,
   RecruitmentSortType,
@@ -12,7 +11,7 @@ interface RecruitmentArea {
   tech_codes?: number[];
   hiring: number;
   major_task: string;
-  preferential_treatment: string;
+  preferential_treatment?: string;
 }
 
 export interface CreateRecruitmentRequest {
@@ -24,12 +23,14 @@ export interface CreateRecruitmentRequest {
   train_pay: number;
   pay?: string;
   benefits?: string;
-  military_support: boolean;
+  military_support?: boolean;
   hiring_progress: InterviewType[];
   submit_document: string;
-  start_date: string;
-  end_date: string;
+  /** 상시 채용이면 시작일과 마감일을 모두 비운다 */
+  start_date?: string;
+  end_date?: string;
   etc?: string;
+  personal_contact: boolean;
   winter_intern: boolean;
   hire_convertible?: boolean;
   integration_plan?: boolean;
@@ -43,11 +44,12 @@ export interface UpdateRecruitmentRequest {
   train_pay: number;
   pay?: string;
   benefits?: string;
-  military_support: boolean;
+  military_support?: boolean;
   hiring_progress: InterviewType[];
   submit_document: string;
-  start_date: string;
-  end_date: string;
+  /** 상시 채용이면 시작일과 마감일을 모두 비운다 */
+  start_date?: string;
+  end_date?: string;
   etc?: string;
   hire_convertible?: boolean;
   integration_plan?: boolean;
@@ -126,7 +128,7 @@ export interface RecruitmentCountResponse {
 
 interface RecruitmentDetailAreaJob {
   id: number;
-  name: JobType;
+  name: string;
 }
 
 interface RecruitmentDetailAreaTech {
@@ -140,7 +142,7 @@ interface RecruitmentDetailArea {
   tech: RecruitmentDetailAreaTech[];
   hiring: number;
   major_task: string;
-  preferential_treatment: string;
+  preferential_treatment: string | null;
 }
 
 export interface RecruitmentDetailResponse {
@@ -149,25 +151,26 @@ export interface RecruitmentDetailResponse {
   company_profile_url: string;
   company_name: string;
   areas: RecruitmentDetailArea[];
-  additional_qualifications?: string;
+  additional_qualifications: string | null;
   working_hours: string;
   flexible_working: boolean;
-  required_licenses: string[];
+  required_licenses: string[] | null;
   hiring_progress: InterviewType[];
   train_pay: number;
-  pay: string;
-  benefits: string;
-  military_support: boolean;
+  pay: string | null;
+  benefits: string | null;
+  military_support: boolean | null;
   submit_document: string;
-  start_date: string;
-  end_date: string;
-  etc: string;
-  is_applicable: boolean;
+  /** 상시 채용이면 시작일과 마감일이 모두 null이다 */
+  start_date: string | null;
+  end_date: string | null;
+  etc: string | null;
+  is_applicable: boolean | null;
   unapplicable_reason: UnapplicableReason | null;
   bookmarked: boolean;
-  hire_convertible?: boolean;
+  hire_convertible: boolean | null;
   winter_intern: boolean;
-  integration_plan: boolean;
+  integration_plan: boolean | null;
 }
 
 export interface TeacherRecruitmentListQueryParams {
